@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>History – Resume Analyzer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <!-- Navbar -->
+  <nav>
+    <div class="nav-brand">Resume<span>AI</span></div>
+    <div class="nav-right">
+      <div class="nav-user">Hello, <strong id="navName">...</strong></div>
+      <button class="btn btn-sm" onclick="window.location.href='index.html'">⚡ Analyzer</button>
+      <button class="btn btn-sm btn-danger" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <div class="main-wrapper">
+    <h1 class="page-title">Analysis <span>History</span></h1>
+    <p class="page-sub">Your past resume analyses are shown below.</p>
+
+    <div class="history-list" id="historyList">
+      <!-- filled by JS -->
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Analysis Details</h3>
+        <button class="modal-close" onclick="document.getElementById('modalOverlay').classList.remove('show')">✕</button>
+      </div>
+
+      <div class="result-section">
+        <h4>✅ Matched Skills</h4>
+        <div class="tags" id="modalMatched"></div>
+      </div>
+
+      <div class="result-section" style="margin-top:1rem;">
+        <h4>❌ Missing Skills</h4>
+        <div class="tags" id="modalMissing"></div>
+      </div>
+
+      <div class="result-section" style="margin-top:1rem;">
+        <h4>💡 Recommendations</h4>
+        <ul class="rec-list" id="modalRecs"></ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('token');
+    const userName = localStorage.getItem('userName');
+    if (!token) window.location.href = 'login.html';
+    document.getElementById('navName').textContent = userName || 'User';
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = 'login.html';
+    }
+
+    function closeModal(e) {
+      if (e.target === document.getElementById('modalOverlay'))
+        document.getElementById('modalOverlay').classList.remove('show');
+    }
+
+    function scoreClass(score) {
+      if (score >= 70) return 'high';
+      if (score >= 40) return 'mid';
+      return 'low';
+    }
+
+    function formatDate(str) {
+      return new Date(str).toLocaleDateString('en-IN', {
+        day: 'numeric', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+    }
+
+    function openModal(item) {
+      document.getElementById('modalTitle').textContent =
+        item.role.charAt(0).toUpperCase() + item.role.slice(1) + ' — ' + item.score + '%';
+
+      const r = item.result;
+
+      document.getElementById('modalMatched').innerHTML =
+        (r.matched_skills.length ? r.matched_skills : ['—'])
+          .map(s => `<span class="tag tag-green">${s}</span>`).join('');
+
+      document.getElementById('modalMissing').innerHTML =
+        (r.missing_skills.length ? r.missing_skills : ['—'])
+          .map(s => `<span class="tag tag-red">${s}</span>`).join('');
+
+      document.getElementById('modalRecs').innerHTML =
+        r.recommendations.map(r => `<li>${r}</li>`).join('');
+
+      document.getElementById('modalOverlay').classList.add('show');
+    }
+
+    async function loadHistory() {
+      const list = document.getElementById('historyList');
+      try {
+        const res = await fetch('/history', {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        if (res.status === 401) { localStorage.clear(); return window.location.href = 'login.html'; }
+        const data = await res.json();
+
+        if (!data.length) {
+          list.innerHTML = `
+            <div class="empty-state">
+              <div class="icon">📭</div>
+              <p>No analyses yet. <a href="index.html" style="color:var(--accent)">Analyze a resume</a> to get started.</p>
+            </div>`;
+          return;
+        }
+
+        list.innerHTML = data.map(item => `
+          <div class="history-item" onclick='openModal(${JSON.stringify(item)})' style="cursor:pointer">
+            <div class="history-meta">
+              <div class="role">${item.role}</div>
+              <div class="date">${formatDate(item.created_at)}</div>
+            </div>
+            <div class="history-score ${scoreClass(item.score)}">${item.score}%</div>
+          </div>
+        `).join('');
+
+      } catch {
+        list.innerHTML = `<div class="empty-state"><p>Failed to load history. Is the server running?</p></div>`;
+      }
+    }
+
+    loadHistory();
+  </script>
+</body>
+</html>

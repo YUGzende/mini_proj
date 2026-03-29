@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resume Analyzer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <!-- Navbar -->
+  <nav>
+    <div class="nav-brand">Resume<span>AI</span></div>
+    <div class="nav-right">
+      <div class="nav-user">Hello, <strong id="navName">...</strong></div>
+      <button class="btn btn-sm" onclick="window.location.href='history.html'">📋 History</button>
+      <button class="btn btn-sm btn-danger" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <div class="main-wrapper">
+    <h1 class="page-title">Analyze Your <span>Resume</span></h1>
+    <p class="page-sub">Upload your resume and select a job role to get an instant match score.</p>
+
+    <div class="alert alert-error" id="errorMsg"></div>
+
+    <!-- Upload Card -->
+    <div class="upload-card">
+      <h3>Upload Details</h3>
+
+      <div class="drop-zone" id="dropZone">
+        <input type="file" id="resumeFile" accept=".pdf,.docx" onchange="onFileSelect(this)" />
+        <div class="icon">📄</div>
+        <div class="drop-text"><strong>Click to browse</strong> or drag & drop</div>
+        <div class="drop-text" style="font-size:0.75rem; margin-top:0.25rem;">PDF or DOCX · Max 5MB</div>
+        <div class="file-name" id="fileName"></div>
+      </div>
+
+      <div class="two-col">
+        <div class="form-group">
+          <label>Job Role</label>
+          <select id="jobRole">
+            <option value="">Select a role...</option>
+            <option value="frontend developer">Frontend Developer</option>
+            <option value="backend developer">Backend Developer</option>
+            <option value="full stack developer">Full Stack Developer</option>
+            <option value="data scientist">Data Scientist</option>
+            <option value="devops engineer">DevOps Engineer</option>
+            <option value="mobile developer">Mobile Developer</option>
+          </select>
+        </div>
+        <div class="form-group" style="display:flex; align-items:flex-end;">
+          <button class="btn btn-primary btn-full" onclick="analyzeResume()">⚡ Analyze Resume</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loader -->
+    <div class="loader" id="loader">
+      <div class="spinner"></div>
+      Analyzing your resume...
+    </div>
+
+    <!-- Result Card -->
+    <div class="result-card" id="resultCard">
+      <div class="score-row">
+        <div class="score-circle" id="scoreCircle">
+          <div class="score-num" id="scoreNum">0</div>
+          <div class="score-label">Score</div>
+        </div>
+        <div class="score-info">
+          <h3 id="scoreHeading">—</h3>
+          <p id="scoreRole">—</p>
+        </div>
+      </div>
+
+      <div class="result-section">
+        <h4>✅ Matched Skills</h4>
+        <div class="tags" id="matchedTags"></div>
+      </div>
+
+      <div class="result-section">
+        <h4>❌ Missing Skills</h4>
+        <div class="tags" id="missingTags"></div>
+      </div>
+
+      <div class="result-section">
+        <h4>💡 Recommendations</h4>
+        <ul class="rec-list" id="recList"></ul>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
